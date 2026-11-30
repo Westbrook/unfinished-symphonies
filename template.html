@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Bach, spelled in music notation: B-flat, A, C, B." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Unfinished Symphony: Bach</title>
+    <style>
+      /* The page follows the OS color scheme: light is black on white, dark is
+         white on black. The notation is black ink on a white field baked into the
+         component's shadow root with no theming hook, so in dark mode we invert
+         the whole staff: the white field becomes the black page and the ink
+         becomes white. */
+      :root {
+        color-scheme: light dark;
+        --page: #ffffff;
+        --focus: #386f8a;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #000000;
+        }
+
+        music-staff {
+          filter: invert(1);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: var(--page);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        transition: background 200ms ease;
+      }
+
+      /* The default on-screen template also shows a "Read score as text"
+         transcript and a diagnostics panel. Hide both for a minimal page. */
+      music-staff::part(transcript),
+      music-staff::part(diagnostics) {
+        display: none !important;
+      }
+
+      music-staff::part(screen):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+    </style>
+
+    <!-- ENGINE:START -->
+    <!-- ENGINE:END -->
+  </head>
+  <body>
+    <main>
+      <!-- Spell Bach: B-flat (half), A (quarter), C (quarter), B (whole). The
+           whole note overflows the first 4/4 measure, so the staff splits into
+           two bars, ending on a double bar line. -->
+      <music-staff clef="treble" meter="4/4" measure-numbers="none" aria-label="Bach, spelled as the pitches B-flat, A, C, and B">
+        <music-measure>
+          <music-note pitch="Bb4" duration="half"></music-note>
+          <music-note pitch="A4" duration="quarter"></music-note>
+          <music-note pitch="C5" duration="quarter"></music-note>
+        </music-measure>
+        <music-measure end-bar="double">
+          <music-note pitch="B4" duration="whole"></music-note>
+        </music-measure>
+      </music-staff>
+    </main>
+  </body>
+</html>
