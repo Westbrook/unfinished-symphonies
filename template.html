@@ -6,6 +6,8 @@
     <meta name="description" content="Bach, spelled in music notation: B-flat, A, C, B." />
     <meta name="color-scheme" content="light dark" />
     <title>Unfinished Symphony: Bach</title>
+    <!-- FAVICON:START -->
+    <!-- FAVICON:END -->
     <style>
       /* The page follows the OS color scheme: light is black on white, dark is
          white on black. The notation is black ink on a white field baked into the
@@ -47,6 +49,17 @@
         background: var(--page);
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         transition: background 200ms ease;
+      }
+
+      /* This score's single-line ink is 327px wide (treble, 4/4, four notes).
+         The component re-renders to whatever width its host gets, so without a
+         guard its ResizeObserver feedback can settle anywhere below the natural
+         width and split the score into stacked systems. A fixed host width
+         keeps the notation on one line; max-width:100% lets genuinely narrow
+         screens reflow instead of overflow. */
+      music-staff {
+        width: 327px;
+        max-width: 100%;
       }
 
       /* The default on-screen template also shows a "Read score as text"

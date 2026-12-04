@@ -78,7 +78,26 @@ if (!marker.test(template)) {
 const inlined = engine.replace(/<\/script/gi, '<\\/script');
 const indent = template.match(marker)[1];
 const scriptBlock = `${indent}<script type="module">\n${inlined}\n${indent}</script>`;
-const output = template.replace(marker, () => scriptBlock);
+let output = template.replace(marker, () => scriptBlock);
+
+// Inline the favicons as data URIs so index.html stays a single standalone
+// file (works via file://). Two variants, picked by the OS color scheme via the
+// <link media> attribute — mirroring the page's black-on-white / white-on-black.
+const faviconMarker = /(\s*)<!--\s*FAVICON:START\s*-->[\s\S]*?<!--\s*FAVICON:END\s*-->/;
+if (faviconMarker.test(template)) {
+  const fIndent = template.match(faviconMarker)[1];
+  const dataUri = (name) => {
+    const svg = readFileSync(join(root, name), 'utf8').replace(/\s+/g, ' ').trim();
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  };
+  const links = [
+    ['(prefers-color-scheme: light)', 'favicon-light.svg'],
+    ['(prefers-color-scheme: dark)', 'favicon-dark.svg'],
+  ]
+    .map(([media, name]) => `${fIndent}<link rel="icon" type="image/svg+xml" href="${dataUri(name)}" media="${media}">`)
+    .join('\n');
+  output = output.replace(faviconMarker, () => links);
+}
 
 writeFileSync(outputPath, output, 'utf8');
 
